@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyPulse AI — Personalized Academic Performance & Study Assistant</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="/static/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Toast notification container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 1. AUTHENTICATION VIEW (Login / Registration) -->
+  <section id="auth-view" class="auth-screen hidden">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div class="brand-pill">
+          <span class="brand-logo-icon">AI</span>
+          <span>StudyPulse AI</span>
+        </div>
+        <h1>Master your semester with ML-powered study intelligence.</h1>
+        <p class="auth-subtitle">
+          Analyze subject-wise scores, uncover weak topics automatically, generate balanced weekly timetables, and ask your personal AI Study Assistant anything.
+        </p>
+        <div class="auth-feature-list">
+          <div class="auth-feature-item">
+            <span class="feature-dot"></span>
+            <div>
+              <strong>Scikit-learn Performance Classifier</strong>
+              <span>Automatically categorizes Strong, Average &amp; Weak subjects with trend forecasting.</span>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <span class="feature-dot purple"></span>
+            <div>
+              <strong>Dynamic Weekly Timetable</strong>
+              <span>Smart study blocks, Pomodoro breaks, revision slots &amp; daily learning targets.</span>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <span class="feature-dot"></span>
+            <div>
+              <strong>Data-Backed AI Study Chat</strong>
+              <span>Instant answers grounded in your actual test scores, streaks &amp; difficult topics.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input id="login-email" type="email" placeholder="aarav.sharma@btech.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Sign In to Dashboard</button>
+
+          <div class="auth-divider"><span>or explore instantly</span></div>
+
+          <button type="button" id="demo-login-btn" class="btn btn-gradient-outline btn-full">
+            Launch Demo Student (Aarav Sharma · B.Tech CS)
+          </button>
+          <p class="auth-hint">Demo credentials: <code>aarav.sharma@btech.edu</code> / <code>Study@123</code></p>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" placeholder="Priya Verma" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input id="reg-email" type="email" placeholder="priya@university.edu" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-program">Program</label>
+              <input id="reg-program" type="text" value="B.Tech Computer Science" />
+            </div>
+            <div class="form-group">
+              <label for="reg-semester">Semester</label>
+              <input id="reg-semester" type="text" value="Semester 5" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 6 chars)</label>
+            <input id="reg-password" type="password" minlength="6" placeholder="Create a secure password" required />
+          </div>
+          <label class="checkbox-row">
+            <input id="reg-load-sample" type="checkbox" checked />
+            <span>Pre-load sample B.Tech subjects &amp; schedule so I can explore immediately</span>
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">Create Student Account</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL (Sidebar + Topbar + Pages 2-8) -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo-icon">AI</div>
+        <div>
+          <div class="brand-title">StudyPulse AI</div>
+          <div class="brand-sub">Academic Assistant</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-page="performance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+          <span>Performance Analysis</span>
+        </button>
+        <button type="button" class="nav-item" data-page="planner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Study Planner</span>
+        </button>
+        <button type="button" class="nav-item" data-page="recommendations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+          <span>AI Recommendations</span>
+        </button>
+        <button type="button" class="nav-item" data-page="progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+          <span>Progress Tracking</span>
+        </button>
+        <button type="button" class="nav-item" data-page="assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>AI Chat Assistant</span>
+        </button>
+        <button type="button" class="nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Profile &amp; Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <div id="sidebar-avatar" class="avatar-circle">AS</div>
+          <div class="user-mini-info">
+            <div id="sidebar-user-name" class="user-mini-name">Student</div>
+            <div id="sidebar-user-program" class="user-mini-sub">B.Tech CS</div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-sm btn-full">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h2 id="page-title" class="topbar-title">Student Dashboard</h2>
+            <p id="page-subtitle" class="topbar-subtitle">Personalized overview of your academic health and daily plan</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="streak-pill" title="Current consecutive study streak">
+            <span class="streak-flame">&#128293;</span>
+            <span id="topbar-streak">0d Streak</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-quick-nav="assistant">Ask AI Assistant</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- 2. STUDENT DASHBOARD -->
+        <section id="page-dashboard" class="page-view">
+          <div class="kpi-grid" id="dashboard-kpis"></div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Subject Performance Overview</h3>
+                  <p class="muted">Color-coded by ML classification (Strong, Average, Weak)</p>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" data-quick-nav="performance">Manage Subjects</button>
+              </div>
+              <div class="chart-box">
+                <canvas id="dash-subjects-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Subject Distribution</h3>
+                  <p class="muted">Scikit-learn strength tiers</p>
+                </div>
+              </div>
+              <div class="chart-box chart-box-sm">
+                <canvas id="dash-tier-chart"></canvas>
+              </div>
+              <div id="dash-insights-list" class="insights-stack"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Today's Study Schedule (<span id="dash-today-label">Today</span>)</h3>
+                  <p class="muted">Check off sessions as you complete them</p>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" data-quick-nav="planner">Full Timetable</button>
+              </div>
+              <div id="dash-today-slots" class="slot-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Upcoming Revision Sessions</h3>
+                  <p class="muted">Prioritized difficult &amp; pending topics</p>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" data-quick-nav="recommendations">AI Priorities</button>
+              </div>
+              <div id="dash-revisions-list" class="revision-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PERFORMANCE ANALYSIS -->
+        <section id="page-performance" class="page-view hidden">
+          <div class="page-actions-bar">
+            <div class="filter-pills" id="perf-filter-pills">
+              <button type="button" class="pill-btn active" data-tier="All">All Subjects</button>
+              <button type="button" class="pill-btn" data-tier="Weak">Weak</button>
+              <button type="button" class="pill-btn" data-tier="Average">Average</button>
+              <button type="button" class="pill-btn" data-tier="Strong">Strong</button>
+            </div>
+            <div class="action-btn-group">
+              <button type="button" id="open-assessment-modal-btn" class="btn btn-soft">+ Record New Test Score</button>
+              <button type="button" id="open-subject-modal-btn" class="btn btn-primary">+ Add Subject</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Current vs Previous Score (%)</h3>
+                  <p class="muted">Subject-wise performance delta</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="perf-comparison-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Multi-Subject Mastery Radar</h3>
+                  <p class="muted">Score percentage vs topic completion</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="perf-radar-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Historical Score Progression</h3>
+                <p class="muted">Tracks improvement across quizzes, midterms, and assessments</p>
+              </div>
+            </div>
+            <div class="chart-box chart-box-wide">
+              <canvas id="perf-trend-chart"></canvas>
+            </div>
+          </div>
+
+          <div id="perf-subject-cards" class="subject-cards-grid"></div>
+        </section>
+
+        <!-- 4. STUDY PLANNER -->
+        <section id="page-planner" class="page-view hidden">
+          <div class="card planner-controls-card">
+            <form id="planner-generate-form" class="planner-controls-grid">
+              <div class="form-group">
+                <label for="plan-hours">Daily Study Target (hrs)</label>
+                <input id="plan-hours" type="number" min="1" max="14" step="0.5" value="5" />
+              </div>
+              <div class="form-group">
+                <label for="plan-time">Preferred Study Window</label>
+                <select id="plan-time">
+                  <option value="morning">Morning (7:00 AM+)</option>
+                  <option value="afternoon">Afternoon (2:00 PM+)</option>
+                  <option value="evening">Evening (6:00 PM+)</option>
+                  <option value="flexible">Flexible (9:30 AM+)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plan-style">Session Rhythm</label>
+                <select id="plan-style">
+                  <option value="balanced">Balanced (60m + 15m break)</option>
+                  <option value="pomodoro">Pomodoro (45m + 10m break)</option>
+                  <option value="deep_work">Deep Work (75m + 15m break)</option>
+                </select>
+              </div>
+              <div class="planner-btn-stack">
+                <button type="submit" class="btn btn-primary">Regenerate AI Schedule</button>
+                <button type="button" id="open-add-slot-modal-btn" class="btn btn-soft">+ Add Session</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="planner-summary-bar" id="planner-summary-bar"></div>
+          <div id="planner-days-grid" class="planner-days-grid"></div>
+        </section>
+
+        <!-- 5. AI RECOMMENDATIONS -->
+        <section id="page-recommendations" class="page-view hidden">
+          <div class="ai-banner">
+            <div>
+              <span class="ai-badge">Scikit-learn Priority Engine</span>
+              <h3>Dynamic Study Allocation &amp; Revision Intelligence</h3>
+              <p>Recommendations recalculate automatically whenever your test scores, difficult topics, or daily study targets change.</p>
+            </div>
+            <button type="button" id="apply-recs-schedule-btn" class="btn btn-white">Apply to Weekly Schedule</button>
+          </div>
+
+          <div id="rec-insights-grid" class="insights-banner-grid"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Recommended Daily Hours by Subject</h3>
+                  <p class="muted">Weak subjects receive higher daily intensity</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="rec-hours-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Current vs 2-Week Projected Score</h3>
+                  <p class="muted">Estimated score uplift when following AI hours</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="rec-projection-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Subject-Wise Action Plan</h3>
+                  <p class="muted">Ranked by ML Priority Need Score (0–100)</p>
+                </div>
+              </div>
+              <div id="rec-cards-list" class="rec-cards-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Topics Requiring Revision</h3>
+                  <p class="muted">Sorted by urgency</p>
+                </div>
+              </div>
+              <div id="rec-revision-queue" class="revision-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. PROGRESS TRACKING -->
+        <section id="page-progress" class="page-view hidden">
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Log Daily Study Activity</h3>
+                  <p class="muted">Track your daily learning to maintain your streak</p>
+                </div>
+              </div>
+              <form id="study-log-form" class="form-grid">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="log-subject">Subject</label>
+                    <select id="log-subject" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="log-date">Date</label>
+                    <input id="log-date" type="date" required />
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="log-topic">Topic Studied</label>
+                    <input id="log-topic" type="text" placeholder="e.g. Dynamic Programming" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="log-duration">Duration (mins)</label>
+                    <input id="log-duration" type="number" min="5" max="600" value="60" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="log-type">Session Type</label>
+                    <select id="log-type">
+                      <option value="study">Study</option>
+                      <option value="revision">Revision</option>
+                      <option value="practice">Practice</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="log-notes">Session Notes (optional)</label>
+                  <input id="log-notes" type="text" placeholder="Solved 8 practice problems, reviewed formulas" />
+                </div>
+                <div class="form-footer-row">
+                  <label class="checkbox-row">
+                    <input id="log-mark-completed" type="checkbox" />
+                    <span>Mark this topic as completed in syllabus</span>
+                  </label>
+                  <button type="submit" class="btn btn-primary">Log Study Session</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card report-card">
+              <div class="card-header">
+                <div>
+                  <h3>Weekly Performance Report</h3>
+                  <p class="muted" id="report-period-label">Last 7 days</p>
+                </div>
+              </div>
+              <div id="weekly-report-metrics" class="report-metrics"></div>
+              <div class="report-actions">
+                <a href="/api/progress/export?format=csv" class="btn btn-soft btn-sm">Download CSV</a>
+                <a href="/api/progress/export?format=json" target="_blank" class="btn btn-soft btn-sm">Export JSON</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Daily Study Hours (Last 7 Days)</h3>
+                  <p class="muted">Consistent daily blocks drive long-term retention</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="prog-daily-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Completed vs Pending Topics</h3>
+                  <p class="muted">Overall syllabus coverage across all subjects</p>
+                </div>
+              </div>
+              <div class="chart-box chart-box-sm">
+                <canvas id="prog-topics-chart"></canvas>
+              </div>
+              <div id="prog-topics-breakdown" class="topic-bars-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Recent Study Activity History</h3>
+                <p class="muted">All logged sessions saved to the database</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Subject</th>
+                    <th>Topic</th>
+                    <th>Type</th>
+                    <th>Duration</th>
+                    <th>Notes</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="study-logs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. AI CHAT ASSISTANT -->
+        <section id="page-assistant" class="page-view hidden">
+          <div class="chat-layout">
+            <div class="card chat-card">
+              <div class="chat-header">
+                <div class="chat-bot-id">
+                  <div class="bot-avatar">AI</div>
+                  <div>
+                    <h3>AI Study Assistant</h3>
+                    <p class="muted">Answers grounded in your live scores, schedule &amp; progress logs</p>
+                  </div>
+                </div>
+                <button type="button" id="clear-chat-btn" class="btn btn-ghost btn-sm">Clear Chat</button>
+              </div>
+
+              <div class="chat-prompts-bar" id="chat-quick-prompts">
+                <button type="button" class="prompt-chip" data-prompt="Which subject should I study today?">Which subject should I study today?</button>
+                <button type="button" class="prompt-chip" data-prompt="How many hours should I study mathematics?">How many hours should I study Mathematics?</button>
+                <button type="button" class="prompt-chip" data-prompt="Which topics require more revision?">Which topics require more revision?</button>
+                <button type="button" class="prompt-chip" data-prompt="Am I improving compared to my previous test?">Am I improving vs previous test?</button>
+              </div>
+
+              <div id="chat-messages" class="chat-messages"></div>
+
+              <form id="chat-form" class="chat-input-bar">
+                <input id="chat-input" type="text" placeholder="Ask about your subjects, daily hours, revision topics, or score trends..." autocomplete="off" required />
+                <button type="submit" class="btn btn-primary">Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. PROFILE & SETTINGS -->
+        <section id="page-settings" class="page-view hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Student Profile &amp; Study Preferences</h3>
+                  <p class="muted">Used by the AI Scheduler and Recommender</p>
+                </div>
+              </div>
+              <form id="profile-form" class="form-grid">
+                <div class="form-group">
+                  <label for="prof-name">Full Name</label>
+                  <input id="prof-name" type="text" required />
+                </div>
+                <div class="form-group">
+                  <label for="prof-email">Email Address</label>
+                  <input id="prof-email" type="email" disabled />
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="prof-program">Academic Program</label>
+                    <input id="prof-program" type="text" />
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-semester">Semester / Year</label>
+                    <input id="prof-semester" type="text" />
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="prof-hours">Daily Study Target (hrs)</label>
+                    <input id="prof-hours" type="number" min="1" max="14" step="0.5" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-time">Preferred Time</label>
+                    <select id="prof-time">
+                      <option value="morning">Morning</option>
+                      <option value="afternoon">Afternoon</option>
+                      <option value="evening">Evening</option>
+                      <option value="flexible">Flexible</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-style">Learning Style</label>
+                    <select id="prof-style">
+                      <option value="balanced">Balanced (60m)</option>
+                      <option value="pomodoro">Pomodoro (45m)</option>
+                      <option value="deep_work">Deep Work (75m)</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile &amp; Preferences</button>
+              </form>
+            </div>
+
+            <div class="stack-col">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Security &amp; Password</h3>
+                    <p class="muted">Update your account credentials</p>
+                  </div>
+                </div>
+                <form id="password-form" class="form-grid">
+                  <div class="form-group">
+                    <label for="pw-current">Current Password</label>
+                    <input id="pw-current" type="password" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="pw-new">New Password (min 6 chars)</label>
+                    <input id="pw-new" type="password" minlength="6" required />
+                  </div>
+                  <button type="submit" class="btn btn-soft">Update Password</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Sample Dataset &amp; Data Export</h3>
+                    <p class="muted">Reset demo data or export your academic records</p>
+                  </div>
+                </div>
+                <div class="settings-actions">
+                  <button type="button" id="load-sample-btn" class="btn btn-gradient-outline">Load / Reset Sample B.Tech Dataset</button>
+                  <div class="action-btn-group">
+                    <a href="/api/progress/export?format=csv" class="btn btn-soft btn-sm">Export CSV</a>
+                    <a href="/api/progress/export?format=json" target="_blank" class="btn btn-soft btn-sm">Export JSON</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT SUBJECT -->
+  <div id="subject-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="subject-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="subject-modal-title">Add Subject</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="subject-modal">&times;</button>
+      </div>
+      <form id="subject-form" class="form-grid">
+        <input id="subj-id" type="hidden" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="subj-name">Subject Name</label>
+            <input id="subj-name" type="text" placeholder="e.g. Engineering Mathematics III" required />
+          </div>
+          <div class="form-group">
+            <label for="subj-code">Subject Code</label>
+            <input id="subj-code" type="text" placeholder="e.g. MA301" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="subj-score">Latest Score</label>
+            <input id="subj-score" type="number" step="0.5" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="subj-total">Total Marks</label>
+            <input id="subj-total" type="number" step="1" min="1" value="100" required />
+          </div>
+          <div class="form-group">
+            <label for="subj-prev">Previous Score</label>
+            <input id="subj-prev" type="number" step="0.5" min="0" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="subj-total-topics">Total Syllabus Topics</label>
+            <input id="subj-total-topics" type="number" min="1" max="100" value="8" required />
+          </div>
+          <div class="form-group">
+            <label for="subj-target">Target Score (%)</label>
+            <input id="subj-target" type="number" min="1" max="100" value="85" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="subj-completed">Completed Topics (comma-separated)</label>
+          <textarea id="subj-completed" rows="2" placeholder="Laplace Transforms, Fourier Series"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="subj-difficult">Difficult Topics Needing Revision (comma-separated)</label>
+          <textarea id="subj-difficult" rows="2" placeholder="Partial Differential Equations, Cauchy Residue Theorem"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="subj-all-topics">All Syllabus Topics (optional, comma-separated)</label>
+          <textarea id="subj-all-topics" rows="2" placeholder="Leave blank to infer or enter full topic list"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="subject-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD NEW TEST SCORE -->
+  <div id="assessment-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3>Record New Assessment Score</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="assessment-modal">&times;</button>
+      </div>
+      <form id="assessment-form" class="form-grid">
+        <div class="form-group">
+          <label for="assess-subject">Subject</label>
+          <select id="assess-subject" required></select>
+        </div>
+        <div class="form-group">
+          <label for="assess-title">Assessment Title</label>
+          <input id="assess-title" type="text" placeholder="e.g. Unit Test 3 / Mock Exam" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="assess-score">Marks Obtained</label>
+            <input id="assess-score" type="number" step="0.5" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="assess-total">Total Marks</label>
+            <input id="assess-total" type="number" step="1" min="1" value="100" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="assessment-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Test Score</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT SCHEDULE SLOT -->
+  <div id="slot-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="slot-modal-title">Edit Study Session</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="slot-modal">&times;</button>
+      </div>
+      <form id="slot-form" class="form-grid">
+        <input id="slot-id" type="hidden" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="slot-day">Day of Week</label>
+            <select id="slot-day" required>
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="slot-subject">Subject</label>
+            <select id="slot-subject" required></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="slot-topic">Topic to Study</label>
+          <input id="slot-topic" type="text" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="slot-start">Start Time</label>
+            <input id="slot-start" type="text" placeholder="6:00 PM" required />
+          </div>
+          <div class="form-group">
+            <label for="slot-end">End Time</label>
+            <input id="slot-end" type="text" placeholder="7:00 PM" required />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="slot-duration">Duration (min)</label>
+            <input id="slot-duration" type="number" min="15" max="240" value="60" required />
+          </div>
+          <div class="form-group">
+            <label for="slot-break">Break (min)</label>
+            <input id="slot-break" type="number" min="0" max="60" value="15" required />
+          </div>
+          <div class="form-group">
+            <label for="slot-type">Type</label>
+            <select id="slot-type">
+              <option value="study">Study</option>
+              <option value="revision">Revision</option>
+              <option value="practice">Practice</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="slot-target">Daily Learning Target</label>
+          <input id="slot-target" type="text" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="slot-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
